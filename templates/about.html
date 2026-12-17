@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}About - Dog Breed Classifier{% endblock %}
+{% block content %}
+<div style="max-width: 700px; margin: 60px auto; padding: 20px; text-align: center;">
+    <h1 style="color: #ffcc00; font-size: 36px; margin-bottom: 20px;">About This Project</h1>
+
+    <div class="text-box" style="font-size: 18px; margin-bottom: 15px; color: white;">
+        This Dog Breed Classifier uses deep learning to identify dog breeds from images using a CNN trained on the Dog Breed dataset.
+    </div>
+
+    <div class="text-box" style="font-size: 18px; margin-bottom: 10px; text-align: left; color: white;">
+        <strong>Key Features:</strong>
+        <ul style="font-size: 17px; list-style-type: disc; padding-left: 20px; margin-top: 10px;">
+            <li>Predict the breed of a single image.</li>
+            <li>Upload a folder of images and see breed distribution with a pie chart.</li>
+            <li>Built using Flask, TensorFlow, and matplotlib.</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

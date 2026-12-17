@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Dog Breed Classifier{% endblock %}
+{% block content %}
+<div style="max-width: 700px; margin: 60px auto; padding: 20px; color: white; text-align: center;">
+    <h1 style="color: #ffcc00; font-size: 36px; margin-bottom: 20px;">DOG BREED CLASSIFIER</h1>
+    <p style="font-size: 18px; margin-bottom: 30px;">
+        Choose whether to upload a single image or a folder of images.
+    </p>
+
+    <form method="POST" enctype="multipart/form-data" style="display: inline-block; text-align: left; margin-bottom: 30px;">
+        <div style="margin-bottom: 20px;">
+            <label><strong>Select Upload Type:</strong></label><br>
+            <select id="uploadType" name="upload_type" onchange="toggleUploadFields()" style="padding: 5px; font-size: 16px; margin-top: 5px;">
+                <option value="" selected>----</option>
+                <option value="single">Single Image</option>
+                <option value="folder">Folder of Images</option>
+            </select>
+        </div>
+
+        <!-- Single Image Upload -->
+        <div id="singleUpload" style="margin-bottom: 20px; display: none;">
+            <label><strong>Upload Single Image:</strong></label><br>
+            <input type="file" name="single_image" accept="image/*">
+        </div>
+
+        <!-- Folder Upload -->
+        <div id="folderUpload" style="margin-bottom: 20px; display: none;">
+            <label><strong>Upload Folder of Images:</strong></label><br>
+            <input type="file" name="folder_images" webkitdirectory directory multiple>
+        </div>
+
+        <div style="text-align: center;">
+            <button type="submit">Predict</button>
+        </div>
+    </form>
+
+    <script>
+        function toggleUploadFields() {
+            let uploadType = document.getElementById('uploadType').value;
+            document.getElementById('singleUpload').style.display = (uploadType === 'single') ? 'block' : 'none';
+            document.getElementById('folderUpload').style.display = (uploadType === 'folder') ? 'block' : 'none';
+        }
+    </script>
+
+    <div class="result" style="margin-top: 40px;">
+        {% if prediction %}
+            <h2 style="color:white;">Predicted Breed: {{ prediction }}</h2>
+            <img src="/{{ img_path }}" alt="Uploaded Image" style="max-width:100%; border-radius:10px; margin-top:20px;">
+        {% elif image_predictions %}
+            <!-- Buttons for viewing modes -->
+            <div style="margin-top: 30px;">
+                <button type="button" onclick="showSection('images')">View Each Image Breed</button>
+                <button type="button" onclick="showSection('piechart')">View Overall Distribution</button>
+            </div>
+
+            <!-- Image Predictions Section -->
+            <div id="images" style="margin-top: 20px; display: none; text-align: center;">
+                <h2 style="color: white;">Image Predictions</h2>
+                <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 15px;">
+                    {% for item in image_predictions %}
+                        <div style="background: rgba(0,0,0,0.5); padding: 10px; border-radius: 8px; width: 200px;">
+                            <img src="/{{ item.path }}" style="width:100%; border-radius:8px;">
+                            <p style="color: white; margin-top: 8px;">Breed: {{ item.breed }}</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Pie Chart Section -->
+            <div id="piechart" style="margin-top: 20px; display: none; text-align: center;">
+                <h2 style="color:white;">Overall Breed Distribution</h2>
+                <img src="/{{ piechart_path }}" alt="Pie Chart" style="max-width:100%; border-radius:10px; margin-top:20px;">
+
+                {% if breed_counts %}
+                    <div class="summary" style="margin-top: 30px;">
+                        <h3 style="color: white;">Breed Summary:</h3>
+                        <ul style="list-style-position: inside; padding-left: 0; font-size: 17px;">
+                            {% for breed, count in breed_counts.items() %}
+                                <li>{{ breed }}: {{ '%.1f' % ((count / total_count) * 100) }}%</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+            </div>
+
+            <script>
+                function showSection(section) {
+                    document.getElementById('images').style.display = (section === 'images') ? 'block' : 'none';
+                    document.getElementById('piechart').style.display = (section === 'piechart') ? 'block' : 'none';
+                }
+            </script>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
